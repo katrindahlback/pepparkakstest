@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pepparkakstestet 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #FAF5EE;
+      color: #2D1A0E;
+      margin: 0;
+      padding: 0;
+    }
+    .cookie-btn {
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .cookie-btn:active {
+      transform: scale(0.93);
+    }
+  </style>
+</head>
+<body class="pb-24 selection:bg-amber-200">
+
+  <!-- =====================================================================
+       TOP HEADER & NAVIGATION
+       ===================================================================== -->
+  <header class="bg-[#1B432E] text-amber-50 sticky top-0 z-30 shadow-lg border-b-4 border-[#B8621B]">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="bg-amber-100/15 p-1.5 rounded-xl border border-amber-200/20">
+          <!-- Pepparkaksikon -->
+          <svg viewBox="0 0 100 100" class="w-8 h-8" fill="none">
+            <path d="M50 8C55.5 8 59.8 12.2 61.5 17.2C66.8 15.1 73 17.1 76.2 21.8C79.4 26.5 78.7 32.8 74.7 36.8C79.8 39.2 82.6 45 81.2 50.6C79.8 56.2 74.6 59.9 68.9 59.6C71.1 64.9 69.2 71.1 64.5 74.4C59.8 77.7 53.5 77 49.5 73C45.5 77 39.2 77.7 34.5 74.4C29.8 71.1 27.9 64.9 30.1 59.6C24.4 59.9 19.2 56.2 17.8 50.6C16.4 45 19.2 39.2 24.3 36.8C20.3 32.8 19.6 26.5 22.8 21.8C26 17.1 32.2 15.1 37.5 17.2C39.2 12.2 44.5 8 50 8Z" transform="translate(0, 7)" fill="#B8621B" stroke="#7C3F11" stroke-width="4"/>
+            <circle cx="43" cy="40" r="2.2" fill="#FFF8EE"/><circle cx="57" cy="40" r="2.2" fill="#FFF8EE"/>
+            <path d="M42 52C44.5 55.5 55.5 55.5 58 52" stroke="#FFF8EE" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="50" cy="63" r="2.5" fill="#9E1C24"/>
+          </svg>
+        </div>
+        <div>
+          <h1 id="header-title" class="font-extrabold text-base sm:text-xl tracking-tight leading-tight text-amber-50">
+            Pepparkakstestet 2026
+          </h1>
+          <div class="flex flex-wrap items-center gap-2 text-xs text-emerald-200">
+            <span><strong id="vote-count-label">0</strong> elever har röstat</span>
+            <span>•</span>
+            <span id="flavor-count-label">6 smaker</span>
+            <span>•</span>
+            <span id="sync-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-950/70 text-amber-200 font-semibold">⏳ Ansluter...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dold på mobiler (<768px) så att eleverna endast ser röstningsvyn -->
+      <nav id="main-nav" class="hidden md:flex items-center gap-1.5 bg-[#122E1F] p-1 rounded-xl border border-emerald-700/50">
+        <button id="tab-btn-vote" type="button" onclick="switchTab('vote')" class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#B8621B] text-white shadow-sm transition-all">
+          <span>🍪 Rösta</span>
+        </button>
+        <button id="tab-btn-results" type="button" onclick="switchTab('results')" class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold text-emerald-100 hover:bg-white/10 transition-all">
+          <span>🏆 Resultat</span>
+          <span id="nav-badge-count" class="ml-0.5 px-1.5 py-0.5 bg-emerald-950/70 text-amber-200 rounded-full text-[11px]">0</span>
+        </button>
+        <button id="tab-btn-admin" type="button" onclick="switchTab('admin')" class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold text-emerald-100 hover:bg-white/10 transition-all">
+          <span>⚙️ Lärarläge</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN CONTENT CONTAINER
+       ===================================================================== -->
+  <main class="max-w-5xl mx-auto px-4 pt-6">
+
+    <!-- -------------------------------------------------------------------
+         VIEW 1: STUDENT VOTING ("Rösta")
+         ------------------------------------------------------------------- -->
+    <section id="view-vote" class="space-y-6">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-amber-900/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#9E1C24] bg-red-50 px-2.5 py-1 rounded-full mb-1.5">
+            ✨ Julavslutningens smaktest
+          </span>
+          <p id="header-subtitle" class="text-sm sm:text-base text-[#4A2E1B] font-medium">
+            Julavslutningens stora smaktest! Ge 1–5 pepparkakor till varje sort.
+          </p>
+        </div>
+
+        <div class="w-full sm:w-64 shrink-0">
+          <label class="block text-xs font-bold text-[#7C3F11] mb-1">Ditt namn (valfritt)</label>
+          <input id="student-name-input" type="text" placeholder="T.ex. Alma" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-900/20 bg-[#FAF5EE] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#B8621B]" />
+        </div>
+      </div>
+
+      <!-- Confirmation Banner after voting -->
+      <div id="vote-success-banner" class="hidden bg-emerald-900 text-white rounded-2xl p-5 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-2 border-emerald-400/40">
+        <div>
+          <h2 id="vote-success-heading" class="font-extrabold text-lg">✅ Tack för dina röster!</h2>
+          <p class="text-emerald-100 text-sm">Dina poäng är inskickade. Titta upp på storskärmen för att följa resultatet live!</p>
+        </div>
+        <button type="button" onclick="switchTab('results')" class="hidden md:inline-block px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold text-sm shrink-0 shadow-sm">
+          Se live-resultatet →
+        </button>
+      </div>
+
+      <!-- 6 Gingerbread Flavor Cards -->
+      <div id="flavors-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+      <!-- Validation Message -->
+      <div id="vote-error-box" class="hidden bg-red-50 border border-red-300 text-red-900 px-4 py-3 rounded-2xl text-sm font-bold">
+        ⚠️ Ge poäng (1–5 pepparkakor) till minst en smak innan du skickar in!
+      </div>
+
+      <!-- Sticky Submit Bar -->
+      <div class="sticky bottom-3 z-20 bg-white/95 backdrop-blur-md p-3.5 rounded-2xl shadow-xl border border-amber-900/15 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="text-sm font-bold text-[#4A2E1B]">
+          Du har poängsatt <span id="rated-progress" class="text-[#B8621B] font-extrabold">0 av 6</span> pepparkakor
+        </div>
+        <button id="submit-vote-btn" type="button" onclick="submitVotes()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#9E1C24] hover:bg-[#7F151B] active:scale-[0.99] text-white font-extrabold text-base shadow-lg transition-all">
+          🍪 Skicka in mina poäng!
+        </button>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------------------
+         VIEW 2: LIVE RESULTS ("Resultat")
+         ------------------------------------------------------------------- -->
+    <section id="view-results" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-900/10 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-amber-100 flex items-center justify-center text-2xl">🏆</div>
+          <div>
+            <h2 class="font-extrabold text-lg text-[#2D1A0E]">Live-sammanställning</h2>
+            <p class="text-xs text-[#6E4D37]">Uppdateras automatiskt i takt med att eleverna skickar in poäng</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="toggle-hide-btn" type="button" onclick="toggleHideResults()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border bg-stone-100 text-stone-700 border-stone-200 hover:bg-stone-200">
+            🙈 Dölj resultat (Spänningsläge)
+          </button>
+          <button id="toggle-winner-btn" type="button" onclick="toggleWinnerBanner()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#9E1C24] hover:bg-[#7F151B] text-white shadow-sm">
+            ✨ Kora vinnaren!
+          </button>
+          <button type="button" onclick="exportResultsCsv()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[#1B432E] hover:bg-[#143322] text-white shadow-sm">
+            📥 Ladda ner CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Hidden Suspense Screen -->
+      <div id="results-hidden-box" class="hidden bg-[#1B432E] text-amber-50 rounded-3xl p-10 text-center shadow-xl border-4 border-[#B8621B] space-y-4">
+        <div class="text-5xl">🙈</div>
+        <h3 class="text-2xl sm:text-3xl font-extrabold">Resultatet är dolt medan klassen röstar!</h3>
+        <p class="text-emerald-100 max-w-md mx-auto text-sm sm:text-base">
+          Hittills har <strong id="hidden-vote-count">0</strong> elever skickat in sina poäng. Klicka på <strong>"Visa staplar nu"</strong> när alla har smakat färdigt!
+        </p>
+      </div>
+
+      <!-- Winner Banner -->
+      <div id="winner-banner" class="hidden bg-gradient-to-r from-[#9E1C24] via-[#B8621B] to-[#9E1C24] text-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-amber-300"></div>
+
+      <!-- Leaderboard List -->
+      <div id="leaderboard-list" class="space-y-3.5"></div>
+    </section>
+
+    <!-- -------------------------------------------------------------------
+         VIEW 3: TEACHER ADMIN ("Lärarläge")
+         ------------------------------------------------------------------- -->
+    <section id="view-admin" class="hidden space-y-6 pb-12">
+      <div id="admin-toast" class="hidden bg-emerald-800 text-white px-5 py-3.5 rounded-2xl shadow-lg font-bold text-sm"></div>
+
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-amber-900/10 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-extrabold text-lg text-[#2D1A0E]">Inställningar & Rumskod</h2>
+            <p class="text-xs text-[#6E4D37]">Alla mobiler med samma rumskod synkar röster live automatiskt.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="resetVotes()" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-800 text-xs font-extrabold border border-red-200">
+              🔄 Nollställ alla röster
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-[#7C3F11] mb-1">Rumskod (synk mellan mobiler)</label>
+            <input id="admin-room-input" type="text" value="PEPPARKAKA2026" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-900/20 bg-[#FAF5EE] text-sm font-extrabold uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#7C3F11] mb-1">Rubrik på omröstningen</label>
+            <input id="admin-title-input" type="text" value="Pepparkakstestet 2026" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-900/20 bg-[#FAF5EE] text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#7C3F11] mb-1">Instruktion till eleverna</label>
+            <input id="admin-subtitle-input" type="text" value="Julavslutningens stora smaktest! Ge 1–5 pepparkakor till varje sort." class="w-full px-3.5 py-2.5 rounded-xl border border-amber-900/20 bg-[#FAF5EE] text-sm" />
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="button" onclick="saveAdminSettings()" class="px-6 py-3 rounded-xl bg-[#1B432E] hover:bg-[#143322] text-white font-extrabold text-sm shadow">
+            💾 Spara inställningar
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview of all 6 flavors -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-amber-900/10 space-y-3">
+        <h3 class="font-extrabold text-base text-[#2D1A0E]">Förinställda Annas-pepparkakor (i vald ordning)</h3>
+        <div id="admin-flavors-preview" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT DATA (6 Annas Gingerbread Varieties in Exact Order)
+    // =========================================================================
+    const FLAVORS = [
+      { id: 'f1', order: 1, name: 'Annas Original', subtitle: 'Klassisk spröd pepparkaka sedan 1929', theme: 'original' },
+      { id: 'f2', order: 2, name: 'Annas Apelsin', subtitle: 'Frisk citruston i julkryddorna', theme: 'apelsin' },
+      { id: 'f3', order: 3, name: 'Annas Polka', subtitle: 'Pepparkaka med frisk smak av polkagris', theme: 'polka' },
+      { id: 'f4', order: 4, name: 'Annas Saffran', subtitle: 'Limited Edition – julig smak av saffran', theme: 'saffran' },
+      { id: 'f5', order: 5, name: 'Annas Kanelbulle', subtitle: 'Limited Edition – kanel, kardemumma & vanilj', theme: 'kanelbulle' },
+      { id: 'f6', order: 6, name: 'Annas Blåbär & vanilj', subtitle: 'Mumin-utgåva med smak av blåbär och vanilj', theme: 'blabar' }
+    ];
+
+    let state = {
+      activeTab: 'vote',
+      roomCode: 'PEPPARKAKA2026',
+      title: 'Pepparkakstestet 2026',
+      subtitle: 'Julavslutningens stora smaktest! Ge 1–5 pepparkakor till varje sort.',
+      hideResults: false,
+      winnerRevealed: false,
+      myRatings: {},
+      myVoteId: 'v_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36),
+      hasSubmitted: false,
+      votes: []
+    };
+
+    // =========================================================================
+    // 2. PERSISTENT SSE STREAMING SYNC (No polling rate limits!)
+    // =========================================================================
+    let eventSource = null;
+
+    function getTopicUrl() {
+      const cleanRoom = (state.roomCode || 'PEPPARKAKA2026').replace(/[^a-zA-Z0-9_-]/g, '').toLowerCase();
+      return 'https://ntfy.sh/pepparkaka_live_' + cleanRoom;
+    }
+
+    function setSyncBadge(status) {
+      const badge = document.getElementById('sync-status-badge');
+      if (!badge) return;
+      if (status === 'ok') {
+        badge.textContent = '🟢 Live-synkad';
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 font-semibold';
+      } else if (status === 'connecting') {
+        badge.textContent = '⏳ Ansluter...';
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-950/70 text-amber-200 font-semibold';
+      } else {
+        badge.textContent = '🟡 Lokal session';
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-950/80 text-amber-300 font-semibold';
+      }
+    }
+
+    function saveLocalBackup() {
+      try {
+        localStorage.setItem('pepparkaka_state_' + state.roomCode, JSON.stringify({
+          votes: state.votes,
+          title: state.title,
+          subtitle: state.subtitle
+        }));
+      } catch (e) {}
+    }
+
+    function loadLocalBackup() {
+      try {
+        const raw = localStorage.getItem('pepparkaka_state_' + state.roomCode);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.votes)) state.votes = parsed.votes;
+          if (parsed.title) state.title = parsed.title;
+          if (parsed.subtitle) state.subtitle = parsed.subtitle;
+        }
+      } catch (e) {}
+    }
+
+    function applyIncomingPayload(payload) {
+      if (!payload || typeof payload !== 'object') return;
+      let changed = false;
+
+      if (payload.type === 'VOTE' && payload.vote && payload.vote.id) {
+        const idx = state.votes.findIndex(v => v.id === payload.vote.id);
+        if (idx >= 0) {
+          state.votes[idx] = payload.vote;
+        } else {
+          state.votes.push(payload.vote);
+        }
+        changed = true;
+      } else if (payload.type === 'RESET') {
+        state.votes = [];
+        state.winnerRevealed = false;
+        changed = true;
+      } else if (payload.type === 'SETTINGS') {
+        if (payload.title) state.title = payload.title;
+        if (payload.subtitle) state.subtitle = payload.subtitle;
+        changed = true;
+      }
+
+      if (changed) {
+        saveLocalBackup();
+        updateHeaderAndCounts();
+        if (state.activeTab === 'results') renderResults();
+      }
+    }
+
+    function startLiveStream() {
+      if (eventSource) {
+        try { eventSource.close(); } catch (e) {}
+        eventSource = null;
+      }
+
+      setSyncBadge('connecting');
+      const streamUrl = getTopicUrl() + '/sse?since=12h';
+
+      try {
+        eventSource = new EventSource(streamUrl);
+
+        eventSource.onopen = function () {
+          setSyncBadge('ok');
+        };
+
+        eventSource.onmessage = function (event) {
+          setSyncBadge('ok');
+          try {
+            const wrapper = JSON.parse(event.data);
+            if (wrapper && wrapper.event === 'message' && wrapper.message) {
+              const payload = JSON.parse(wrapper.message);
+              applyIncomingPayload(payload);
+            }
+          } catch (e) {}
+        };
+
+        eventSource.onerror = function () {
+          // EventSource reconnects automatically without spamming requests
+          setSyncBadge('connecting');
+        };
+      } catch (err) {
+        setSyncBadge('offline');
+      }
+    }
+
+    async function publishEvent(payload) {
+      try {
+        const res = await fetch(getTopicUrl(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          setSyncBadge('ok');
+          return true;
+        }
+      } catch (err) {}
+      return false;
+    }
+
+    // =========================================================================
+    // 3. SVG PACKAGING & COOKIE RENDERERS
+    // =========================================================================
+    function getCookieSvg(filled) {
+      const fill = filled ? '#B8621B' : '#EFE6DC';
+      const stroke = filled ? '#7C3F11' : '#C9B8A6';
+      const face = filled
+        ? '<circle cx="43" cy="40" r="2.2" fill="#FFF8EE"/><circle cx="57" cy="40" r="2.2" fill="#FFF8EE"/><path d="M42 52C44.5 55.5 55.5 55.5 58 52" stroke="#FFF8EE" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="63" r="2.5" fill="#9E1C24"/>'
+        : '';
+      return `
+        <svg viewBox="0 0 100 100" class="w-8 h-8 sm:w-9 sm:h-9 mx-auto" fill="none">
+          <path d="M50 8C55.5 8 59.8 12.2 61.5 17.2C66.8 15.1 73 17.1 76.2 21.8C79.4 26.5 78.7 32.8 74.7 36.8C79.8 39.2 82.6 45 81.2 50.6C79.8 56.2 74.6 59.9 68.9 59.6C71.1 64.9 69.2 71.1 64.5 74.4C59.8 77.7 53.5 77 49.5 73C45.5 77 39.2 77.7 34.5 74.4C29.8 71.1 27.9 64.9 30.1 59.6C24.4 59.9 19.2 56.2 17.8 50.6C16.4 45 19.2 39.2 24.3 36.8C20.3 32.8 19.6 26.5 22.8 21.8C26 17.1 32.2 15.1 37.5 17.2C39.2 12.2 44.5 8 50 8Z" transform="translate(0, 7)" fill="${fill}" stroke="${stroke}" stroke-width="4"/>
+          ${face}
+        </svg>
+      `;
+    }
+
+    function getAnnasBoxSvg(theme, uid) {
+      const map = {
+        original:   { bg: '#9E1B1E', top: '#B52427', side: '#7D1316', panel: '#9E1B1E', border: '#F7E7CE', title: '#FFFFFF', script: 'Original',        scriptColor: '#FDE68A', badge: 'SEDAN 1929' },
+        apelsin:    { bg: '#C85A17', top: '#DC6B24', side: '#A3440D', panel: '#C85A17', border: '#FFF3E0', title: '#FFFFFF', script: 'Apelsin',         scriptColor: '#FEF08A', badge: 'APELSINSMAK' },
+        polka:      { bg: '#FFFFFF', top: '#F8FAFC', side: '#E2E8F0', panel: '#FFFFFF', border: '#B91C1C', title: '#9E1B1E', script: 'Polka',           scriptColor: '#B91C1C', badge: 'LIMITED EDITION' },
+        saffran:    { bg: '#EA580C', top: '#F59E0B', side: '#C2410C', panel: '#FFFDF7', border: '#D97706', title: '#9E1B1E', script: 'Saffran',         scriptColor: '#D97706', badge: 'LIMITED EDITION' },
+        kanelbulle: { bg: '#D49A6A', top: '#E0AC7E', side: '#B37A4C', panel: '#FAF3E8', border: '#7C2D12', title: '#9E1B1E', script: 'Kanelbulle',      scriptColor: '#854D0E', badge: 'LIMITED EDITION' },
+        blabar:     { bg: '#3B429F', top: '#5259B8', side: '#2B307A', panel: '#FAF6EB', border: '#3B429F', title: '#9E1B1E', script: 'Blåbär & vanilj', scriptColor: '#3B429F', badge: 'MOOMIN EDITION' }
+      };
+      const c = map[theme] || map.original;
+      const boxFill = theme === 'polka' ? `url(#polka-${uid})` : theme === 'blabar' ? `url(#blabar-${uid})` : c.bg;
+      const topFill = theme === 'polka' ? `url(#polka-${uid})` : theme === 'blabar' ? `url(#blabar-${uid})` : c.top;
+      const sideFill = theme === 'polka' ? `url(#polka-${uid})` : theme === 'blabar' ? `url(#blabar-${uid})` : c.side;
+
+      let flavorIcon = '';
+      if (theme === 'apelsin') flavorIcon = '<circle cx="202" cy="160" r="14" fill="#F59E0B" stroke="#FFFBEB" stroke-width="1.5"/><circle cx="202" cy="160" r="10" fill="#FBBF24"/>';
+      if (theme === 'polka') flavorIcon = '<g transform="translate(190,146)"><rect x="0" y="10" width="26" height="7" rx="3.5" fill="#DC2626" transform="rotate(-20)"/><rect x="6" y="10" width="5" height="7" fill="#FFF" transform="rotate(-20)"/><rect x="15" y="10" width="5" height="7" fill="#FFF" transform="rotate(-20)"/></g>';
+      if (theme === 'saffran') flavorIcon = '<g transform="translate(190,148)"><circle cx="8" cy="11" r="8" fill="#9333EA" opacity="0.85"/><path d="M15,17 Q22,6 28,15" stroke="#DC2626" stroke-width="2.5" fill="none"/></g>';
+      if (theme === 'kanelbulle') flavorIcon = '<g transform="translate(192,152)"><ellipse cx="10" cy="8" rx="13" ry="9" fill="#B45309" stroke="#78350F" stroke-width="1.5"/><path d="M4,8 Q10,2 16,8 Q11,13 7,9" stroke="#FDE68A" stroke-width="1.5" fill="none"/></g>';
+      if (theme === 'blabar') flavorIcon = '<g transform="translate(190,150)"><circle cx="5" cy="12" r="6" fill="#1E3A8A"/><circle cx="14" cy="13" r="5.5" fill="#2563EB"/><circle cx="10" cy="6" r="5" fill="#1D4ED8"/></g>';
+
+      return `
+        <svg viewBox="0 0 360 220" class="w-full h-full drop-shadow-sm">
+          <defs>
+            <pattern id="polka-${uid}" width="16" height="16" patternTransform="rotate(35)" patternUnits="userSpaceOnUse">
+              <rect width="16" height="16" fill="#FFFFFF"/><rect width="6" height="16" fill="#B91C1C"/>
+            </pattern>
+            <pattern id="blabar-${uid}" width="24" height="24" patternUnits="userSpaceOnUse">
+              <rect width="24" height="24" fill="#3B429F"/><rect width="12" height="12" fill="#5B63C2"/><rect x="12" y="12" width="12" height="12" fill="#5B63C2"/>
+            </pattern>
+          </defs>
+          <polygon points="72,22 332,22 296,52 36,52" fill="${topFill}" stroke="#00000018"/>
+          <polygon points="296,52 332,22 332,168 296,198" fill="${sideFill}" stroke="#00000018"/>
+          <rect x="36" y="52" width="260" height="146" rx="3" fill="${boxFill}"/>
+          <rect x="48" y="62" width="236" height="126" rx="4" fill="${c.panel}" stroke="${c.border}" stroke-width="2" stroke-dasharray="${theme === 'original' || theme === 'apelsin' ? '4 3' : 'none'}"/>
+          <ellipse cx="215" cy="76" rx="44" ry="18" fill="#4A250C" stroke="${c.border}" stroke-width="2"/>
+          <ellipse cx="188" cy="77" rx="6" ry="13" fill="#B8621B" stroke="#6B3209"/>
+          <ellipse cx="198" cy="77" rx="6" ry="13" fill="#9C4E12" stroke="#6B3209"/>
+          <ellipse cx="208" cy="77" rx="6" ry="13" fill="#B8621B" stroke="#6B3209"/>
+          <ellipse cx="218" cy="77" rx="6" ry="13" fill="#9C4E12" stroke="#6B3209"/>
+          <ellipse cx="228" cy="77" rx="6" ry="13" fill="#B8621B" stroke="#6B3209"/>
+          <ellipse cx="238" cy="77" rx="6" ry="13" fill="#9C4E12" stroke="#6B3209"/>
+          <path d="M182,68 Q215,62 246,72" stroke="#FFFFFF88" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <text x="60" y="78" fill="${c.title}" font-size="8.5" font-weight="800" letter-spacing="1.2" opacity="0.85">${c.badge}</text>
+          <text x="60" y="108" fill="${c.title}" font-size="30" font-weight="900" font-family="Georgia, serif">ANNAS</text>
+          <text x="60" y="130" fill="${c.scriptColor}" font-size="18.5" font-weight="800" font-style="italic" font-family="Georgia, serif">${c.script}</text>
+          <text x="60" y="148" fill="${c.title}" font-size="12.5" font-weight="800" letter-spacing="1.8">PEPPARKAKOR</text>
+          ${flavorIcon}
+          <g transform="translate(222, 134)">
+            <path d="M25 4C27.8 4 29.9 6.1 30.8 8.6C33.4 7.5 36.5 8.5 38.1 10.9C39.7 13.2 39.3 16.4 37.3 18.4C39.9 19.6 41.3 22.5 40.6 25.3C39.9 28.1 37.3 30 34.4 29.8C35.5 32.4 34.6 35.5 32.2 37.2C29.9 38.8 26.7 38.5 24.7 36.5C22.7 38.5 19.6 38.8 17.2 37.2C14.9 35.5 13.9 32.4 15 29.8C12.2 30 9.6 28.1 8.9 25.3C8.2 22.5 9.6 19.6 12.1 18.4C10.1 16.4 9.8 13.2 11.4 10.9C13 8.5 16.1 7.5 18.7 8.6C19.6 6.1 22.2 4 25 4Z" fill="#C26D24" stroke="#7C3F11" stroke-width="2"/>
+          </g>
+          <line x1="60" y1="168" x2="178" y2="168" stroke="${c.border}" stroke-width="1.5" opacity="0.7"/>
+          <text x="60" y="180" fill="${c.title}" font-size="7.5" font-weight="700" opacity="0.85">SVERIGES MEST ÄLSKADE PEPPARKAKA</text>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 4. UI RENDERING & INTERACTIONS
+    // =========================================================================
+    const SCORE_LABELS = {
+      0: 'Tryck för att ge poäng',
+      1: '1 p – Inte min grej',
+      2: '2 p – Helt okej',
+      3: '3 p – God!',
+      4: '4 p – Riktigt god!',
+      5: '5 p – Magisk favorit!'
+    };
+
+    function isMobileViewport() {
+      return window.innerWidth < 768;
+    }
+
+    function switchTab(tab) {
+      if (isMobileViewport() && tab !== 'vote') {
+        tab = 'vote';
+      }
+      state.activeTab = tab;
+
+      ['vote', 'results', 'admin'].forEach(t => {
+        const viewEl = document.getElementById('view-' + t);
+        const btnEl = document.getElementById('tab-btn-' + t);
+        if (viewEl) viewEl.classList.toggle('hidden', t !== tab);
+        if (btnEl) {
+          if (t === tab) {
+            btnEl.className = 'flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[#B8621B] text-white shadow-sm transition-all';
+          } else {
+            btnEl.className = 'flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold text-emerald-100 hover:bg-white/10 transition-all';
+          }
+        }
+      });
+
+      if (tab === 'results') renderResults();
+      if (tab === 'admin') renderAdminPreview();
+    }
+
+    window.addEventListener('resize', () => {
+      if (isMobileViewport() && state.activeTab !== 'vote') {
+        switchTab('vote');
+      }
+    });
+
+    function selectRating(flavorId, score) {
+      state.myRatings[flavorId] = score;
+      document.getElementById('vote-error-box').classList.add('hidden');
+      renderVoteCards();
+    }
+
+    function renderVoteCards() {
+      const grid = document.getElementById('flavors-grid');
+      if (!grid) return;
+
+      grid.innerHTML = FLAVORS.map(flavor => {
+        const selected = state.myRatings[flavor.id] || 0;
+        const cardBorder = selected > 0 ? 'border-[#B8621B] shadow-md' : 'border-amber-900/10';
+        const badgeHtml = selected > 0
+          ? `<div class="absolute top-3 right-3 bg-[#B8621B] text-white font-extrabold text-xs px-3 py-1.5 rounded-full shadow">${selected} / 5 p</div>`
+          : '';
+
+        const buttonsHtml = [1, 2, 3, 4, 5].map(score => {
+          const active = score <= selected;
+          const btnClass = active
+            ? 'bg-amber-50 border-[#B8621B] shadow-xs'
+            : 'bg-[#FAF5EE] border-amber-900/10 hover:border-amber-900/30';
+          const textClass = active ? 'text-[#7C3F11]' : 'text-stone-400';
+
+          return `
+            <button type="button" onclick="selectRating('${flavor.id}', ${score})" class="cookie-btn flex flex-col items-center justify-center py-2.5 px-1 rounded-2xl border ${btnClass}">
+              ${getCookieSvg(active)}
+              <span class="text-xs font-extrabold mt-1 ${textClass}">${score}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white rounded-3xl overflow-hidden shadow-sm border-2 transition-all flex flex-col ${cardBorder}">
+            <div class="relative h-48 sm:h-52 w-full bg-white overflow-hidden border-b border-amber-900/10 p-2">
+              ${getAnnasBoxSvg(flavor.theme, 'vote-' + flavor.id)}
+              <div class="absolute top-3 left-3 bg-[#1B432E]/90 text-amber-50 font-extrabold text-xs px-3 py-1.5 rounded-full shadow">
+                Sort #${flavor.order}
+              </div>
+              ${badgeHtml}
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-4">
+              <div>
+                <h3 class="font-extrabold text-lg text-[#2D1A0E] leading-snug">${flavor.name}</h3>
+                <p class="text-xs text-[#6E4D37] mt-0.5">${flavor.subtitle}</p>
+              </div>
+
+              <div class="pt-2 border-t border-amber-900/10">
+                <div class="flex items-center justify-between text-xs font-bold text-[#7C3F11] mb-2">
+                  <span>Hur god var den?</span>
+                  <span class="text-[#B8621B]">${SCORE_LABELS[selected]}</span>
+                </div>
+                <div class="grid grid-cols-5 gap-1.5">
+                  ${buttonsHtml}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const ratedCount = FLAVORS.filter(f => state.myRatings[f.id] >= 1 && state.myRatings[f.id] <= 5).length;
+      const progressEl = document.getElementById('rated-progress');
+      if (progressEl) progressEl.textContent = `${ratedCount} av ${FLAVORS.length}`;
+    }
+
+    async function submitVotes() {
+      const ratedCount = FLAVORS.filter(f => state.myRatings[f.id] >= 1 && state.myRatings[f.id] <= 5).length;
+      if (ratedCount === 0) {
+        document.getElementById('vote-error-box').classList.remove('hidden');
+        return;
+      }
+
+      const btn = document.getElementById('submit-vote-btn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Skickar in...';
+
+      const nameVal = (document.getElementById('student-name-input').value || '').trim() || 'Anonym elev';
+      const voteEntry = {
+        id: state.myVoteId,
+        voterName: nameVal,
+        ratings: { ...state.myRatings },
+        updatedAt: Date.now()
+      };
+
+      const existingIdx = state.votes.findIndex(v => v.id === state.myVoteId);
+      if (existingIdx >= 0) {
+        state.votes[existingIdx] = voteEntry;
+      } else {
+        state.votes.push(voteEntry);
+      }
+
+      state.hasSubmitted = true;
+      saveLocalBackup();
+      updateHeaderAndCounts();
+
+      await publishEvent({ type: 'VOTE', vote: voteEntry });
+
+      const banner = document.getElementById('vote-success-banner');
+      const heading = document.getElementById('vote-success-heading');
+      heading.textContent = `✅ Tack för dina röster${nameVal !== 'Anonym elev' ? ', ' + nameVal : ''}!`;
+      banner.classList.remove('hidden');
+
+      btn.disabled = false;
+      btn.textContent = '🍪 Uppdatera mina poäng';
+    }
+
+    function computeLeaderboard() {
+      return FLAVORS.map(flavor => {
+        let totalPoints = 0;
+        let voteCount = 0;
+        state.votes.forEach(v => {
+          const r = Number(v.ratings && v.ratings[flavor.id]);
+          if (r >= 1 && r <= 5) {
+            totalPoints += r;
+            voteCount += 1;
+          }
+        });
+        const average = voteCount > 0 ? totalPoints / voteCount : 0;
+        return { ...flavor, totalPoints, voteCount, average };
+      }).sort((a, b) => {
+        if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
+        if (b.average !== a.average) return b.average - a.average;
+        return a.order - b.order;
+      });
+    }
+
+    function renderResults() {
+      const hiddenBox = document.getElementById('results-hidden-box');
+      const winnerBanner = document.getElementById('winner-banner');
+      const listEl = document.getElementById('leaderboard-list');
+      const hideBtn = document.getElementById('toggle-hide-btn');
+      const winnerBtn = document.getElementById('toggle-winner-btn');
+
+      document.getElementById('hidden-vote-count').textContent = state.votes.length;
+
+      if (state.hideResults) {
+        hiddenBox.classList.remove('hidden');
+        winnerBanner.classList.add('hidden');
+        listEl.classList.add('hidden');
+        hideBtn.textContent = '👁️ Visa staplar nu';
+        hideBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold border bg-amber-100 text-amber-950 border-amber-400';
+        return;
+      }
+
+      hiddenBox.classList.add('hidden');
+      listEl.classList.remove('hidden');
+      hideBtn.textContent = '🙈 Dölj resultat (Spänningsläge)';
+      hideBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold border bg-stone-100 text-stone-700 border-stone-200 hover:bg-stone-200';
+
+      const board = computeLeaderboard();
+      const topPoints = Math.max(1, ...board.map(b => b.totalPoints));
+
+      if (state.winnerRevealed && board.length > 0 && board[0].totalPoints > 0) {
+        const w = board[0];
+        winnerBanner.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center gap-6">
+            <div class="w-40 h-28 rounded-2xl overflow-hidden bg-white shadow-lg border-4 border-amber-200 shrink-0 p-1">
+              ${getAnnasBoxSvg(w.theme, 'winner-' + w.id)}
+            </div>
+            <div class="text-center sm:text-left space-y-2">
+              <div class="inline-flex items-center gap-1.5 bg-amber-300 text-amber-950 font-extrabold text-xs uppercase tracking-wider px-3 py-1 rounded-full">
+                🏆 Julavslutningens vinnare!
+              </div>
+              <h3 class="text-2xl sm:text-4xl font-extrabold tracking-tight">${w.name}</h3>
+              <p class="text-amber-100 text-sm sm:text-base font-medium">
+                Vann med totalt <strong class="text-white text-xl">${w.totalPoints} poäng</strong> (snittbetyg <strong>${w.average.toFixed(2)} / 5</strong> från ${w.voteCount} röster)
+              </p>
+            </div>
+          </div>
+        `;
+        winnerBanner.classList.remove('hidden');
+        winnerBtn.textContent = 'Dölj vinnarbanner';
+      } else {
+        winnerBanner.classList.add('hidden');
+        winnerBtn.textContent = '✨ Kora vinnaren!';
+      }
+
+      listEl.innerHTML = board.map((item, idx) => {
+        const rank = idx + 1;
+        const pct = item.totalPoints > 0 ? Math.max(8, Math.round((item.totalPoints / topPoints) * 100)) : 0;
+        const rowBorder = rank === 1 && item.totalPoints > 0 ? 'border-amber-400 bg-amber-50/30' : 'border-amber-900/10';
+        const rankBadge = rank === 1 && item.totalPoints > 0
+          ? 'bg-amber-400 text-amber-950 shadow'
+          : rank === 2 && item.totalPoints > 0
+          ? 'bg-stone-200 text-stone-800'
+          : rank === 3 && item.totalPoints > 0
+          ? 'bg-orange-200 text-orange-950'
+          : 'bg-[#FAF5EE] text-[#7C3F11]';
+        const barColor = rank === 1 ? 'bg-gradient-to-r from-[#B8621B] to-[#9E1C24]' : 'bg-[#1B432E]';
+
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border-2 transition-all ${rowBorder}">
+            <div class="flex items-center gap-4">
+              <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center font-extrabold text-lg shrink-0 ${rankBadge}">
+                ${rank}
+              </div>
+              <div class="w-24 h-16 rounded-xl overflow-hidden bg-white shrink-0 border border-amber-900/15 p-1">
+                ${getAnnasBoxSvg(item.theme, 'res-' + item.id)}
+              </div>
+              <div class="flex-1 min-w-0 space-y-2">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <div>
+                    <h4 class="font-extrabold text-base sm:text-lg text-[#2D1A0E] truncate">${item.name}</h4>
+                    <p class="text-xs text-[#6E4D37]">${item.voteCount} betyg • Snitt: <strong>${item.average.toFixed(1)}</strong> / 5</p>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-2xl sm:text-3xl font-black text-[#9E1C24]">${item.totalPoints}</span>
+                    <span class="text-xs font-bold text-[#7C3F11] ml-1">poäng</span>
+                  </div>
+                </div>
+                <div class="w-full h-4 bg-[#F3E9DC] rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-500 ${barColor}" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleHideResults() {
+      state.hideResults = !state.hideResults;
+      renderResults();
+    }
+
+    function toggleWinnerBanner() {
+      state.winnerRevealed = !state.winnerRevealed;
+      renderResults();
+    }
+
+    function renderAdminPreview() {
+      const container = document.getElementById('admin-flavors-preview');
+      if (!container) return;
+      container.innerHTML = FLAVORS.map(f => `
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-[#FAF5EE] border border-amber-900/10">
+          <div class="w-16 h-12 bg-white rounded-lg p-1 border border-amber-900/10 shrink-0">
+            ${getAnnasBoxSvg(f.theme, 'adm-' + f.id)}
+          </div>
+          <div class="min-w-0">
+            <div class="text-[11px] font-extrabold text-[#B8621B]">Sort #${f.order}</div>
+            <div class="font-bold text-sm text-[#2D1A0E] truncate">${f.name}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function saveAdminSettings() {
+      const newRoom = (document.getElementById('admin-room-input').value || 'PEPPARKAKA2026').trim().toUpperCase();
+      const newTitle = (document.getElementById('admin-title-input').value || 'Pepparkakstestet 2026').trim();
+      const newSub = (document.getElementById('admin-subtitle-input').value || '').trim();
+
+      const roomChanged = newRoom !== state.roomCode;
+      state.roomCode = newRoom;
+      state.title = newTitle;
+      state.subtitle = newSub;
+
+      saveLocalBackup();
+      updateHeaderAndCounts();
+
+      if (roomChanged) {
+        startLiveStream();
+      }
+      await publishEvent({ type: 'SETTINGS', title: state.title, subtitle: state.subtitle });
+
+      const toast = document.getElementById('admin-toast');
+      toast.textContent = '✅ Inställningarna är sparade!';
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
+
+    async function resetVotes() {
+      state.votes = [];
+      state.myRatings = {};
+      state.hasSubmitted = false;
+      state.winnerRevealed = false;
+      document.getElementById('vote-success-banner').classList.add('hidden');
+      saveLocalBackup();
+      renderVoteCards();
+      updateHeaderAndCounts();
+      if (state.activeTab === 'results') renderResults();
+
+      await publishEvent({ type: 'RESET' });
+
+      const toast = document.getElementById('admin-toast');
+      toast.textContent = '🔄 Alla röster har nollställts!';
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
+
+    function exportResultsCsv() {
+      const board = computeLeaderboard();
+      const rows = [['Placering', 'Sort', 'Totalpoäng', 'Antal betyg', 'Snittbetyg']];
+      board.forEach((item, idx) => {
+        rows.push([idx + 1, item.name, item.totalPoints, item.voteCount, item.average.toFixed(2)]);
+      });
+      const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + rows.map(e => e.join(';')).join('\n');
+      const link = document.createElement('a');
+      link.setAttribute('href', encodeURI(csvContent));
+      link.setAttribute('download', 'pepparkakstestet_resultat.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function updateHeaderAndCounts() {
+      document.getElementById('header-title').textContent = state.title;
+      document.getElementById('header-subtitle').textContent = state.subtitle;
+      document.getElementById('vote-count-label').textContent = state.votes.length;
+      document.getElementById('nav-badge-count').textContent = state.votes.length;
+    }
+
+    // =========================================================================
+    // 5. BOOTSTRAP ON LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadLocalBackup();
+      renderVoteCards();
+      updateHeaderAndCounts();
+      startLiveStream();
+    });
+  </script>
+</body>
+</html>
